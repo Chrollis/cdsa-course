@@ -1,9 +1,13 @@
 set(CORE_HEADERS
     include/utils.h
+    include/heap.h
+    include/huffman.h
 )
 
 set(CORE_SOURCES
     utils.c
+    heap.c
+    huffman.c
 )
 
 add_library(cdsa_core STATIC
