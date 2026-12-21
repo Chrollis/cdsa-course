@@ -1,11 +1,23 @@
 #include "utils.h"
 #include <assert.h>
+#include <ctype.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 void byte_to_hex(uint8_t data, char out[3]) {
     snprintf(out, 3, "%02X", data);
+}
+
+bool my_strnicmp(const char* str1, const char* str, int n) {
+    uint8_t a, b;
+    for (int i = 0; i < n; ++i) {
+        a = tolower((uint8_t)str1[i]);
+        b = tolower((uint8_t)str[i]);
+        if (a != b) return false;
+        if (a == 0 || b == 0) break;
+    }
+    return true;
 }
 
 static int bit_buffer_max_size(void) {

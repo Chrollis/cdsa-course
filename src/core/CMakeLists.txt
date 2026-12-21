@@ -2,14 +2,19 @@ set(CORE_HEADERS
     include/utils.h
     include/heap.h
     include/huffman.h
-    include/lexer.h
+    include/expr_error.h
+    include/expr_lexer.h
+    include/expr_parser.h
+    include/list.h
 )
 
 set(CORE_SOURCES
     utils.c
     heap.c
     huffman.c
-    lexer.c
+    expr_lexer.c
+    expr_parser.c
+    list.c
 )
 
 add_library(cdsa_core STATIC

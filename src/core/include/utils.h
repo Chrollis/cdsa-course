@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 void byte_to_hex(uint8_t data, char out[3]);
+bool my_strnicmp(const char* str1, const char* str, int n);
 
 // Packed bit buffer. The buffer owns data and uses LSB-first bit order:
 // bit i lives at data[i / 8] bit (i % 8). size and capacity are in bits, and
