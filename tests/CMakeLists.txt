@@ -7,4 +7,5 @@ endfunction()
 
 cdsa_add_test(test_heap test_heap.c)
 cdsa_add_test(test_huffman test_huffman.c)
+cdsa_add_test(test_lexer test_lexer.c)
 cdsa_add_test(test_utils test_utils.c)
