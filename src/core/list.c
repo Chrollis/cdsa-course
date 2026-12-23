@@ -53,3 +53,13 @@ void list_push_back(List* self, const void* val) {
     *(int*)self->head->val += 1;
     self->tail = self->tail->next = list_node_create(val, self->elem_size);
 }
+
+void list_pop_back(List* self) {
+    assert(self != NULL && list_size(self) > 0);
+    ListNode* prev = self->head;
+    while (prev->next != self->tail) prev = prev->next;
+    list_node_destroy(self->tail);
+    prev->next = NULL;
+    *(int*)self->head->val -= 1;
+    self->tail = prev;
+}

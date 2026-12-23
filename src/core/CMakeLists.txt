@@ -12,6 +12,7 @@ set(CORE_SOURCES
     utils.c
     heap.c
     huffman.c
+    expr_error.c
     expr_lexer.c
     expr_parser.c
     list.c

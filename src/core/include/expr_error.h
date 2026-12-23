@@ -1,4 +1,5 @@
 #pragma once
+#include "list.h"
 
 // Error code shared by the lexer/tokenizer and parser stages.
 typedef enum ExprErrorCode {
@@ -20,3 +21,5 @@ typedef struct ExprError {
     int start;
     int len;
 } ExprError;
+
+void expr_push_error(List* errors, ExprErrorCode code, int start, int len);

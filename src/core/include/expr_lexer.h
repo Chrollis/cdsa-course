@@ -3,31 +3,9 @@
 #include "expr_error.h"
 #include "list.h"
 
-#define EXPR_LEXEME_TYPE_INVALID 16u
-typedef enum ExprLexemeType {
-    EXPR_LEXEME_DECIMAL = 0,
-    EXPR_LEXEME_BINARY,
-    EXPR_LEXEME_OCTAL,
-    EXPR_LEXEME_HEXADECIMAL,
-    EXPR_LEXEME_CONSTANT,
-    EXPR_LEXEME_OPERATOR,
-    EXPR_LEXEME_FUNCTION,
-    EXPR_LEXEME_BRACKET,
-    EXPR_LEXEME_INVALID_CHARACTER = EXPR_LEXEME_TYPE_INVALID,
-    EXPR_LEXEME_INVALID_NUMBER,
-    EXPR_LEXEME_UNKNOWN_IDENTIFIER,
-} ExprLexemeType;
-
-typedef struct ExprLexeme {
-    ExprLexemeType type;
-    int start;
-    int len;
-} ExprLexeme;
-
-List expr_lexeme_scan(const char* input, int size);
-
 typedef enum ExprTokenType {
     EXPR_TOKEN_NUM,
+    EXPR_TOKEN_CONSTANT,
     EXPR_TOKEN_OPERATOR,
     EXPR_TOKEN_FUNCTION,
     EXPR_TOKEN_LPAREN,
@@ -91,4 +69,6 @@ typedef struct ExprToken {
     double value;
 } ExprToken;
 
+// Scans the whole input into ExprToken values. Invalid lexemes are appended to
+// errors and skipped; scanning always advances to the next lexeme.
 List expr_tokenize(const char* input, int size, List* errors);
