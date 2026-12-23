@@ -12,6 +12,7 @@ typedef enum ExprErrorCode {
     EXPR_ERROR_MISSING_OPERAND,
     EXPR_ERROR_TRAILING_OPERATOR,
     EXPR_ERROR_INVALID_FUNCTION_CALL,
+    EXPR_ERROR_TOO_DEEP,
 } ExprErrorCode;
 
 // start/len are a slice of the original expression. The caller maps code to

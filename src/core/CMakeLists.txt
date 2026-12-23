@@ -5,7 +5,9 @@ set(CORE_HEADERS
     include/expr_error.h
     include/expr_lexer.h
     include/expr_parser.h
+    include/expr_solver.h
     include/list.h
+    include/vector.h
 )
 
 set(CORE_SOURCES
@@ -15,7 +17,9 @@ set(CORE_SOURCES
     expr_error.c
     expr_lexer.c
     expr_parser.c
+    expr_solver.c
     list.c
+    vector.c
 )
 
 add_library(cdsa_core STATIC

@@ -199,5 +199,16 @@ int main(void) {
         CHECK(check_parse_error("1+2)", EXPR_ERROR_UNMATCHED_BRACKET) == 0);
     }
 
+    {
+        enum { DEPTH = 300 };
+        char deep[2 * DEPTH + 2];
+        int len = 0;
+        for (int i = 0; i < DEPTH; ++i) deep[len++] = '(';
+        deep[len++] = '1';
+        for (int i = 0; i < DEPTH; ++i) deep[len++] = ')';
+        deep[len] = '\0';
+        CHECK(check_parse_error(deep, EXPR_ERROR_TOO_DEEP) == 0);
+    }
+
     return 0;
 }

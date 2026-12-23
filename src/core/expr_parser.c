@@ -1,6 +1,7 @@
 #include "expr_parser.h"
 #include <assert.h>
 #include <string.h>
+#include "vector.h"
 
 static bool expr_is_bracket_matched(const ExprToken* a, const ExprToken* b) {
     return (a->type == EXPR_TOKEN_LPAREN && b->type == EXPR_TOKEN_RPAREN) ||
@@ -10,7 +11,7 @@ static bool expr_is_bracket_matched(const ExprToken* a, const ExprToken* b) {
 
 static bool expr_validate_brackets(const List* tokens, List* errors) {
     assert(tokens != NULL && errors != NULL);
-    List st = list_create(sizeof(ExprToken));
+    Vector st = vector_create(sizeof(const ExprToken*));
     bool ok = true;
     for (ListNode* cur = tokens->head; cur->next != NULL; cur = cur->next) {
         const ExprToken* tok = (const ExprToken*)cur->next->val;
@@ -23,17 +24,18 @@ static bool expr_validate_brackets(const List* tokens, List* errors) {
             case EXPR_TOKEN_LPAREN:
             case EXPR_TOKEN_LBRACKET:
             case EXPR_TOKEN_LBRACE:
-                list_push_back(&st, tok);
+                vector_push_back(&st, &tok);
                 break;
             case EXPR_TOKEN_RPAREN:
             case EXPR_TOKEN_RBRACKET:
             case EXPR_TOKEN_RBRACE:
-                if (list_empty(&st)) {
+                if (vector_empty(&st)) {
                     expr_push_error(errors, EXPR_ERROR_UNMATCHED_BRACKET, tok->start, tok->len);
                     ok = false;
                 } else {
-                    if (expr_is_bracket_matched(st.tail->val, tok)) {
-                        list_pop_back(&st);
+                    const ExprToken* top = *(const ExprToken* const*)vector_back(&st);
+                    if (expr_is_bracket_matched(top, tok)) {
+                        vector_pop_back(&st);
                     } else {
                         expr_push_error(errors, EXPR_ERROR_UNMATCHED_BRACKET, tok->start, tok->len);
                         ok = false;
@@ -46,16 +48,19 @@ static bool expr_validate_brackets(const List* tokens, List* errors) {
                 break;
         }
     }
-    if (!list_empty(&st)) {
+    if (!vector_empty(&st)) {
         ok = false;
-        for (ListNode* st_cur = st.head; st_cur->next != NULL; st_cur = st_cur->next) {
-            const ExprToken* tok = (const ExprToken*)st_cur->next->val;
+        while (!vector_empty(&st)) {
+            const ExprToken* tok = *(const ExprToken* const*)vector_back(&st);
             expr_push_error(errors, EXPR_ERROR_UNMATCHED_BRACKET, tok->start, tok->len);
+            vector_pop_back(&st);
         }
     }
-    list_destroy(&st);
+    vector_destroy(&st);
     return ok;
 }
+
+#define EXPR_MAX_PARSE_DEPTH 256
 
 typedef struct ExprParser {
     const List* tokens;
@@ -63,6 +68,7 @@ typedef struct ExprParser {
     List* out;
     List* errors;
     const ExprToken* prev;
+    int depth;
 } ExprParser;
 
 static const ExprToken* expr_parser_peek(const ExprParser* p) {
@@ -83,6 +89,21 @@ static void expr_parser_emit(ExprParser* p, ExprOpcode op, double value) {
         .value = value,
     };
     list_push_back(p->out, &ins);
+}
+
+static bool expr_parser_enter(ExprParser* p, const ExprToken* tok) {
+    if (p->depth >= EXPR_MAX_PARSE_DEPTH) {
+        expr_push_error(
+            p->errors, EXPR_ERROR_TOO_DEEP, tok != NULL ? tok->start : 0, tok != NULL ? tok->len : 0);
+        return false;
+    }
+    p->depth += 1;
+    return true;
+}
+
+static void expr_parser_leave(ExprParser* p) {
+    assert(p->depth > 0);
+    p->depth -= 1;
 }
 
 static bool expr_parse_primary(ExprParser* p);
@@ -115,9 +136,12 @@ static bool expr_parse_power(ExprParser* p) {
 
     const ExprToken* tok = expr_parser_peek(p);
     if (tok != NULL && tok->type == EXPR_TOKEN_OPERATOR && tok->op == EXPR_OP_POW) {
+        if (!expr_parser_enter(p, tok)) return false;
         expr_parser_take(p);
-        if (!expr_parse_unary(p)) return false;
-        expr_parser_emit(p, EXPR_OP_POW, 0.0);
+        bool ok = expr_parse_unary(p);
+        if (ok) expr_parser_emit(p, EXPR_OP_POW, 0.0);
+        expr_parser_leave(p);
+        return ok;
     }
     return true;
 }
@@ -126,16 +150,20 @@ static bool expr_parse_unary(ExprParser* p) {
     const ExprToken* tok = expr_parser_peek(p);
     if (tok != NULL && tok->type == EXPR_TOKEN_OPERATOR) {
         if (tok->op == EXPR_OP_ADD) {
+            if (!expr_parser_enter(p, tok)) return false;
             expr_parser_take(p);
-            if (!expr_parse_unary(p)) return false;
-            expr_parser_emit(p, EXPR_OP_POS, 0.0);
-            return true;
+            bool ok = expr_parse_unary(p);
+            if (ok) expr_parser_emit(p, EXPR_OP_POS, 0.0);
+            expr_parser_leave(p);
+            return ok;
         }
         if (tok->op == EXPR_OP_SUB) {
+            if (!expr_parser_enter(p, tok)) return false;
             expr_parser_take(p);
-            if (!expr_parse_unary(p)) return false;
-            expr_parser_emit(p, EXPR_OP_NEG, 0.0);
-            return true;
+            bool ok = expr_parse_unary(p);
+            if (ok) expr_parser_emit(p, EXPR_OP_NEG, 0.0);
+            expr_parser_leave(p);
+            return ok;
         }
     }
     return expr_parse_power(p);
@@ -221,34 +249,40 @@ static bool expr_parse_primary(ExprParser* p) {
         case EXPR_TOKEN_LPAREN:
         case EXPR_TOKEN_LBRACKET:
         case EXPR_TOKEN_LBRACE: {
-            const ExprToken* open = expr_parser_take(p);
-            if (!expr_parse_comparison(p)) {
-                return false;
-            }
-            const ExprToken* close = expr_parser_peek(p);
-            if (close == NULL) {
-                expr_push_error(p->errors, EXPR_ERROR_UNMATCHED_BRACKET, open->start, open->len);
-                return false;
-            }
-            if (!expr_is_bracket_matched(open, close)) {
-                expr_push_error(p->errors, EXPR_ERROR_UNMATCHED_BRACKET, close->start, close->len);
+            const ExprToken* open = tok;
+            if (!expr_parser_enter(p, open)) {
                 return false;
             }
             expr_parser_take(p);
-            return true;
-        }
-        case EXPR_TOKEN_FUNCTION:
-            expr_parser_take(p);
-            if (!expr_parse_primary(p)) {
-                return false;
-            }
-            if (tok->op == EXPR_OP_LOG) {
-                if (!expr_parse_primary(p)) {
-                    return false;
+            bool ok = expr_parse_comparison(p);
+            if (ok) {
+                const ExprToken* close = expr_parser_peek(p);
+                if (close == NULL) {
+                    expr_push_error(p->errors, EXPR_ERROR_UNMATCHED_BRACKET, open->start, open->len);
+                    ok = false;
+                } else if (!expr_is_bracket_matched(open, close)) {
+                    expr_push_error(p->errors, EXPR_ERROR_UNMATCHED_BRACKET, close->start, close->len);
+                    ok = false;
+                } else {
+                    expr_parser_take(p);
                 }
             }
-            expr_parser_emit(p, tok->op, 0.0);
-            return true;
+            expr_parser_leave(p);
+            return ok;
+        }
+        case EXPR_TOKEN_FUNCTION: {
+            if (!expr_parser_enter(p, tok)) {
+                return false;
+            }
+            expr_parser_take(p);
+            bool ok = expr_parse_primary(p);
+            if (ok && tok->op == EXPR_OP_LOG) {
+                ok = expr_parse_primary(p);
+            }
+            if (ok) expr_parser_emit(p, tok->op, 0.0);
+            expr_parser_leave(p);
+            return ok;
+        }
         default:
             expr_push_error(p->errors, EXPR_ERROR_UNEXPECTED_TOKEN, tok->start, tok->len);
             return false;
@@ -270,6 +304,7 @@ List expr_parse(const List* tokens, List* errors) {
         .out = &out,
         .errors = errors,
         .prev = NULL,
+        .depth = 0,
     };
 
     if (!expr_parse_comparison(&p)) {
