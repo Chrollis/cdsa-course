@@ -66,6 +66,16 @@ const void* vector_back(const Vector* self) {
     return self->data + self->elem_size * (self->size - 1);
 }
 
+void* vector_get(Vector* self, int index) {
+    assert(self != NULL && index >= 0 && index < self->size);
+    return self->data + self->elem_size * index;
+}
+
+const void* vector_get_const(const Vector* self, int index) {
+    assert(self != NULL && index >= 0 && index < self->size);
+    return self->data + self->elem_size * index;
+}
+
 bool vector_empty(const Vector* self) {
     assert(self != NULL);
     return self->size == 0;

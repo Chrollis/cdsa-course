@@ -8,6 +8,8 @@ set(CORE_HEADERS
     include/expr_solver.h
     include/list.h
     include/vector.h
+    include/map_obj.h
+    include/map_file.h
 )
 
 set(CORE_SOURCES
@@ -20,6 +22,8 @@ set(CORE_SOURCES
     expr_solver.c
     list.c
     vector.c
+    map_obj.c
+    map_file.c
 )
 
 add_library(cdsa_core STATIC

@@ -121,19 +121,19 @@ static int expr_skip_space(const char* input, int size, int start) {
 }
 
 static bool expr_constant_value(const char* token, int len, double* out) {
-    if (len == 1 && my_strnicmp(token, "e", 1)) {
+    if (len == 1 && my_strnicmp(token, "e", 1) == 0) {
         *out = 2.7182818284590;
         return true;
     }
-    if (len == 2 && my_strnicmp(token, "pi", 2)) {
+    if (len == 2 && my_strnicmp(token, "pi", 2) == 0) {
         *out = 3.1415926535898;
         return true;
     }
-    if (len == 3 && my_strnicmp(token, "phi", 3)) {
+    if (len == 3 && my_strnicmp(token, "phi", 3) == 0) {
         *out = 0.6180339887499;
         return true;
     }
-    if (len == 3 && my_strnicmp(token, "inf", 3)) {
+    if (len == 3 && my_strnicmp(token, "inf", 3) == 0) {
         *out = INFINITY;
         return true;
     }
@@ -170,7 +170,7 @@ static int expr_scan_identifier(const char* input, int size, int start, List* to
 
     const int count = sizeof(FUNCTIONS) / sizeof(FUNCTIONS[0]);
     for (int i = 0; i < count; ++i) {
-        if (FUNCTIONS[i].len == len && my_strnicmp(text, FUNCTIONS[i].text, len)) {
+        if (FUNCTIONS[i].len == len && my_strnicmp(text, FUNCTIONS[i].text, len) == 0) {
             expr_push_token(tokens, EXPR_TOKEN_FUNCTION, FUNCTIONS[i].op, start, len, 0.0);
             return end;
         }
