@@ -1,5 +1,7 @@
 set(APP_SOURCES
     main.c
+    app.h
+    app.c
     app_ui.h
     app_ui.c
     app_util.h
