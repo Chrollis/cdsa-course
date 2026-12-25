@@ -10,6 +10,7 @@ set(CORE_HEADERS
     include/vector.h
     include/map_obj.h
     include/map_file.h
+    include/map_path.h
 )
 
 set(CORE_SOURCES
@@ -24,6 +25,7 @@ set(CORE_SOURCES
     vector.c
     map_obj.c
     map_file.c
+    map_path.c
 )
 
 add_library(cdsa_core STATIC

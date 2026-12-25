@@ -68,8 +68,7 @@ int map_add_city(Map* self, uint64_t id, const char* name) {
     return index;
 }
 
-int map_add_place(
-    Map* self, int city_index, uint64_t id, const char* name, double lat, double lon) {
+int map_add_place(Map* self, int city_index, uint64_t id, const char* name, double lat, double lon) {
     assert(self != NULL && name != NULL);
     assert(city_index >= 0 && city_index < self->cities.size);
     if (map_find_place_index(self, id) >= 0) return -1;
@@ -79,6 +78,7 @@ int map_add_place(
     place.id = id;
     place.lat = lat;
     place.lon = lon;
+    place.utm = wgs84_to_utm(lon, lat);
     place.roads = vector_create(sizeof(Road));
 
     const int place_index = self->places.size;
@@ -96,10 +96,8 @@ double map_add_road(Map* self, int from_index, int to_index) {
 
     Place* from = (Place*)vector_get(&self->places, from_index);
     const Place* to = (const Place*)vector_get_const(&self->places, to_index);
-    const Point fp = wgs84_to_utm(from->lon, from->lat);
-    const Point tp = wgs84_to_utm(to->lon, to->lat);
-    const double dx = fp.x - tp.x;
-    const double dy = fp.y - tp.y;
+    const double dx = from->utm.x - to->utm.x;
+    const double dy = from->utm.y - to->utm.y;
     const double distance = sqrt(dx * dx + dy * dy);
 
     for (int i = 0; i < from->roads.size; ++i) {
@@ -121,4 +119,14 @@ double map_add_road(Map* self, int from_index, int to_index) {
 double map_add_biroad(Map* self, int a_index, int b_index) {
     map_add_road(self, a_index, b_index);
     return map_add_road(self, b_index, a_index);
+}
+
+const City* map_get_city_const(const Map* self, int index) {
+    assert(self != NULL && index >= 0 && index < self->cities.size);
+    return (const City*)vector_get_const(&self->cities, index);
+}
+
+const Place* map_get_place_const(const Map* self, int index) {
+    assert(self != NULL && index >= 0 && index < self->places.size);
+    return (const Place*)vector_get_const(&self->places, index);
 }
