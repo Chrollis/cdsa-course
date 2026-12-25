@@ -15,3 +15,5 @@ cdsa_add_test(test_map_obj test_map_obj.c)
 cdsa_add_test(test_map_path test_map_path.c)
 cdsa_add_test(test_vector test_vector.c)
 cdsa_add_test(test_utils test_utils.c)
+
+cdsa_add_test(test_huffman_file test_huffman_file.c)
