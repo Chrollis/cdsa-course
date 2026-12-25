@@ -4,6 +4,8 @@ set(APP_SOURCES
     app_ui.c
     app_util.h
     app_util.c
+    app_expr.h
+    app_expr.c
     term.h
     term.c
 )
