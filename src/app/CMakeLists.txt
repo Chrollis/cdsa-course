@@ -1,5 +1,7 @@
 set(APP_SOURCES
     main.c
+    term.h
+    term.c
 )
 
 add_executable(cdsa_course ${APP_SOURCES})
