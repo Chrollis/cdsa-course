@@ -8,6 +8,8 @@ set(APP_SOURCES
     app_expr.c
     app_huffman.h
     app_huffman.c
+    app_map.h
+    app_map.c
     term.h
     term.c
 )
