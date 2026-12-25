@@ -1,7 +1,7 @@
 set(CORE_HEADERS
     include/utils.h
     include/heap.h
-    include/huffman.h
+    include/huffman_tree.h
     include/expr_error.h
     include/expr_lexer.h
     include/expr_parser.h
@@ -16,7 +16,7 @@ set(CORE_HEADERS
 set(CORE_SOURCES
     utils.c
     heap.c
-    huffman.c
+    huffman_tree.c
     expr_error.c
     expr_lexer.c
     expr_parser.c

@@ -1,4 +1,4 @@
-#include "huffman.h"
+#include "huffman_tree.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,11 +43,11 @@ static void huffman_node_destroy(HuffmanNode* self) {
 
 static bool huffman_node_compare(const void* a, const void* b) {
     const HuffmanNode *p = *(const HuffmanNode**)a, *q = *(const HuffmanNode**)b;
-    if (p->freq != q->freq) return p->freq > q->freq;
+    if (p->freq != q->freq) return p->freq < q->freq;
     int ha = huffman_node_height(p);
     int hb = huffman_node_height(q);
-    if (ha != hb) return ha > hb;
-    return p->data > q->data;
+    if (ha != hb) return ha < hb;
+    return p->data < q->data;
 }
 
 void huffman_code_push(HuffmanCode* self, bool bit) {

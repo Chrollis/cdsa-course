@@ -9,6 +9,7 @@ typedef enum HuffmanStatus {
     HUFFMAN_ERR_INVALID_CODE,
 } HuffmanStatus;
 
+// Owned prefix-tree nodes; codes[] stores the bit path for each byte value.
 typedef struct HuffmanNode {
     uint8_t data;
     int freq;

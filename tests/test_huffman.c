@@ -1,4 +1,4 @@
-#include "huffman.h"
+#include "huffman_tree.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -127,6 +127,22 @@ int main(void) {
         bit_buffer_destroy(&decoded);
         huffman_tree_destroy(&loaded);
         bit_buffer_destroy(&stream);
+        bit_buffer_destroy(&encoded);
+        huffman_tree_destroy(&tree);
+    }
+
+    {
+        const uint8_t input[] = "aaaaaaaabbbbccdd";
+        const int size = (int)(sizeof(input) - 1);
+        HuffmanTree tree = huffman_tree_create(input, size);
+        CHECK(tree.codes['a'].size == 1);
+        CHECK(tree.codes['b'].size == 2);
+        CHECK(tree.codes['c'].size == 3);
+        CHECK(tree.codes['d'].size == 3);
+
+        BitBuffer encoded = bit_buffer_create();
+        CHECK(huffman_tree_encode(&tree, input, size, &encoded) == HUFFMAN_OK);
+        CHECK(encoded.size == 28);
         bit_buffer_destroy(&encoded);
         huffman_tree_destroy(&tree);
     }
