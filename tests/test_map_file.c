@@ -120,5 +120,14 @@ int main(void) {
         CHECK(error.status == MAP_FILE_ERR_OPEN);
     }
 
+    {
+        Map map = {0};
+        MapFileError error = {0};
+        CHECK(map_read_from_file(TEST_DATA_DIR "/sample.map", &map, &error) == MAP_FILE_OK);
+        CHECK(vector_size(&map.cities) == 2);
+        CHECK(vector_size(&map.places) == 3);
+        map_destroy(&map);
+    }
+
     return 0;
 }
