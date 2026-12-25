@@ -236,7 +236,9 @@ static bool expr_parse_comparison(ExprParser* p) {
 static bool expr_parse_primary(ExprParser* p) {
     const ExprToken* tok = expr_parser_peek(p);
     if (tok == NULL) {
-        expr_push_error(p->errors, EXPR_ERROR_MISSING_OPERAND, 0, 0);
+        int start = 0;
+        if (p->prev != NULL) start = p->prev->start + p->prev->len;
+        expr_push_error(p->errors, EXPR_ERROR_MISSING_OPERAND, start, 0);
         return false;
     }
 

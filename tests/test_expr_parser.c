@@ -195,6 +195,20 @@ int main(void) {
     }
 
     {
+        List errors = list_create(sizeof(ExprError));
+        List tokens = expr_tokenize("1+", 2, &errors);
+        CHECK(list_size(&errors) == 0);
+        List program = expr_parse(&tokens, &errors);
+        CHECK(list_size(&errors) == 1);
+        const ExprError* error = (const ExprError*)errors.head->next->val;
+        CHECK(error->code == EXPR_ERROR_MISSING_OPERAND);
+        CHECK(error->start == 2 && error->len == 0);
+        list_destroy(&program);
+        list_destroy(&tokens);
+        list_destroy(&errors);
+    }
+
+    {
         CHECK(check_parse_error("(1+2", EXPR_ERROR_UNMATCHED_BRACKET) == 0);
         CHECK(check_parse_error("1+2)", EXPR_ERROR_UNMATCHED_BRACKET) == 0);
     }
